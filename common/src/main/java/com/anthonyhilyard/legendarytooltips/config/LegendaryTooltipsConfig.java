@@ -514,10 +514,14 @@ public class LegendaryTooltipsConfig extends IcebergConfig<LegendaryTooltipsConf
 			resolveColors();
 		}
 
+		// One context for every selector below: what they read of the item (its NBT, tooltip text, name) is worked
+		// out once, not once per selector.
+		Selectors.MatchContext context = new Selectors.MatchContext(item, provider);
+
 		// First check the blacklist.
 		for (String entry : blacklist.get())
 		{
-			if (Selectors.itemMatches(item, entry, provider))
+			if (Selectors.itemMatches(context, entry))
 			{
 				// Add to cache.
 				frameDefinitionCache.put(item, NO_BORDER);
@@ -546,7 +550,7 @@ public class LegendaryTooltipsConfig extends IcebergConfig<LegendaryTooltipsConf
 
 				for (String entry : itemSelectors.get(frameIndex).get())
 				{
-					if (Selectors.itemMatches(item, entry, provider))
+					if (Selectors.itemMatches(context, entry))
 					{
 						// Add to cache.
 						FrameDefinition frameDefinition = new FrameDefinition(TooltipDecor.DEFAULT_BORDERS, frameIndex, () -> startColor.getValue(), () -> endColor.getValue(), () -> startBGColor.getValue(), () -> endBGColor.getValue(), FrameSource.CONFIG, i, DEFAULT_FRAME_WIDTH, DEFAULT_PART_SIZE, DEFAULT_PART_OFFSET, DEFAULT_CORNER_OFFSET);
@@ -566,7 +570,7 @@ public class LegendaryTooltipsConfig extends IcebergConfig<LegendaryTooltipsConf
 				{
 					for (String entry : customFrameDefinitions.get(frameDefinition))
 					{
-						if (Selectors.itemMatches(item, entry, provider))
+						if (Selectors.itemMatches(context, entry))
 						{
 							// Add to cache.
 							frameDefinitionCache.put(item, frameDefinition);
