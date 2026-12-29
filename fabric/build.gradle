@@ -28,13 +28,26 @@ configurations {
 	}
 }
 
+repositories {
+	maven {
+		name = "BlameJared" // JEI
+		url = "https://maven.blamejared.com"
+	}
+	maven {
+		name = "Shedaniel" // REI
+		url = "https://maven.shedaniel.me"
+	}
+}
+
 dependencies {
 	implementation "net.fabricmc:fabric-loader:$rootProject.fabricLoaderVersion"
 	implementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabricVersion"
 
 	// REI has not been updated to 26.3 yet, check compatibility later.
-	compileOnly "curse.maven:roughlyenoughitems-310111:8271755"
-	implementation "curse.maven:justenoughitems-238222:8928168"
+//	compileOnly "curse.maven:roughlyenoughitems-310111:8271755"
+//	implementation "curse.maven:justenoughitems-238222:8928168"
+	compileOnly "me.shedaniel:RoughlyEnoughItems-fabric:26.4.827"
+	implementation "mezz.jei:jei-${project.minecraftVersion}-fabric:32.5.0.18"
 
 	common(project(path: ":common")) { transitive false }
 	shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
