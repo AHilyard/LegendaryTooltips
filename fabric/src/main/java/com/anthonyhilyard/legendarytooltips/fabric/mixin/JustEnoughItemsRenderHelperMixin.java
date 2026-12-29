@@ -2,70 +2,41 @@ package com.anthonyhilyard.legendarytooltips.fabric.mixin;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import mezz.jei.fabric.platform.RenderHelper;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+import com.anthonyhilyard.iceberg.events.client.RenderTooltipEvents;
 import com.anthonyhilyard.iceberg.util.ITooltipAccess;
-import com.anthonyhilyard.iceberg.util.Tooltips;
 import com.mojang.datafixers.util.Either;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 
 @Mixin(RenderHelper.class)
 public class JustEnoughItemsRenderHelperMixin
 {
-
-	@Inject(method = "renderTooltip",
-			at = @At(value = "HEAD"), require = 0)
-	private void setTooltipStack(GuiGraphicsExtractor graphics,
-		List<Either<FormattedText, TooltipComponent>> elements,
-		int x, int y,
-		Font font,
-		ItemStack itemStack,
-		CallbackInfo info)
+	@ModifyVariable(method = "renderTooltip", at = @At("HEAD"), argsOnly = true, require = 0)
+	private List<Either<FormattedText, TooltipComponent>> formatTooltipComponents(
+			List<Either<FormattedText, TooltipComponent>> elements, GuiGraphicsExtractor graphics,
+			@Local(argsOnly = true) ItemStack itemStack)
 	{
 		((ITooltipAccess)graphics).setIcebergTooltipStack(itemStack);
-	}
-
-	@WrapOperation(
-			method = {
-					"renderTooltip(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;IILnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;)V",
-					"renderTooltip(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;IILnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"
-			},
-			at = @At(value = "INVOKE", target = "Lmezz/jei/fabric/platform/RenderHelper;createClientTooltipComponents(Ljava/util/List;Lnet/minecraft/client/gui/Font;)Ljava/util/List;"), require = 0)
-	private List<ClientTooltipComponent> formatTooltipComponents(
-			RenderHelper instance,
-			List<Either<FormattedText, TooltipComponent>> elements,
-			Font font,
-			Operation<List<ClientTooltipComponent>> original,
-			@Local(argsOnly = true, name = "stack") ItemStack itemStack,
-			@Local(argsOnly = true, name = "x") int x)
-	{
-		Minecraft minecraft = Minecraft.getInstance();
-		Screen screen = minecraft.gui.screen();
-
-		if (screen == null)
+		if (itemStack.isEmpty() || elements.isEmpty())
 		{
-			return original.call(instance, elements, font);
+			return elements;
 		}
 
-		List<? extends FormattedText> textElements = elements.stream().map(e -> e.map(text -> text, component -> null)).filter(e -> e != null).toList();
-		return new ArrayList<>(Tooltips.gatherTooltipComponents(itemStack, textElements, itemStack.getTooltipImage(), x, screen.width, screen.height, null, screen.font, -1));
+		// Let JEI lay out the gathered elements, including images supplied by addons.
+		var result = RenderTooltipEvents.GATHER.invoker().onGather(itemStack, graphics.guiWidth(), graphics.guiHeight(),
+				new ArrayList<>(elements), -1, 0);
+		return result.result() == InteractionResult.PASS ? result.tooltipElements() : List.of();
 	}
 }

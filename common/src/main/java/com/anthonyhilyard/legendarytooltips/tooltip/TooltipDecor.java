@@ -1,6 +1,6 @@
 package com.anthonyhilyard.legendarytooltips.tooltip;
 
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
@@ -43,8 +43,8 @@ public class TooltipDecor
 		return textureSizeCache.computeIfAbsent(resource, res -> {
 			try
 			{
-				GpuTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(res).getTexture();
-				return new TextureDimensions(gpuTexture.getWidth(0), gpuTexture.getHeight(0));
+				GpuTextureView view = Minecraft.getInstance().getTextureManager().getTexture(res).textureView();
+				return new TextureDimensions(view.getWidth(0), view.getHeight(0));
 			}
 			catch (Exception e){}
 
@@ -199,7 +199,7 @@ public class TooltipDecor
 			graphics.nextStratum();
 			if (shineTimer >= 0.5f && shineTimer <= 2.0f)
 			{
-				float interval = Mth.clamp(shineTimer - 0.5f, 0.0f, 1.0f);
+				float interval = Math.clamp(shineTimer - 0.5f, 0.0f, 1.0f);
 				int alpha = (int)(0x99 * interval) << 24;
 
 				int horizontalMin = x - 3;
@@ -212,7 +212,7 @@ public class TooltipDecor
 
 			if (shineTimer <= 1.0f)
 			{
-				float interval = Mth.clamp(shineTimer, 0.0f, 1.0f);
+				float interval = Math.clamp(shineTimer, 0.0f, 1.0f);
 				int alpha = (int)(0x55 * interval) << 24;
 
 				int verticalMin = y - 3 + 1;

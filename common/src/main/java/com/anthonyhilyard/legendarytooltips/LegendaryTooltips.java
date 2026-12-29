@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.HolderLookup;
@@ -140,9 +141,8 @@ public class LegendaryTooltips
 						{
 							tooltipElements.remove(i);
 
-							if (tooltipElements.size() > i - 1 && i > 0 &&
-								(tooltipElements.get(i - 1).right().isPresent() && tooltipElements.get(i - 1).right().get() == CommonComponents.EMPTY) ||
-								(tooltipElements.get(i - 1).left().isPresent()  && tooltipElements.get(i - 1).left().get().getString().isEmpty()))
+							if (i > 0 && tooltipElements.get(i - 1).map(
+								line -> line.getString(1).isEmpty(), element -> element == CommonComponents.EMPTY))
 							{
 								tooltipElements.remove(i - 1);
 							}
@@ -197,19 +197,16 @@ public class LegendaryTooltips
 		TooltipDecor.updateTimer(deltaTime);
 		ItemModelComponent.updateTimer(deltaTime);
 
-		if (minecraft.gui.screen() != null)
+		if (minecraft.gui.screen() instanceof AbstractContainerScreen<?> containerScreen)
 		{
-			if (minecraft.gui.screen() instanceof AbstractContainerScreen<?> containerScreen)
+			SlotWidget hoveredSlot = containerScreen.getHoveredSlot();
+			if (hoveredSlot != null && hoveredSlot.slot().hasItem())
 			{
-				if (containerScreen.hoveredSlot != null &&
-					containerScreen.hoveredSlot.hasItem())
+				ItemStack item = hoveredSlot.slot().getItem();
+				if (lastTooltipItem != item)
 				{
-					ItemStack item = containerScreen.hoveredSlot.getItem();
-					if (lastTooltipItem != item)
-					{
-						TooltipDecor.resetTimer();
-						lastTooltipItem = item;
-					}
+					TooltipDecor.resetTimer();
+					lastTooltipItem = item;
 				}
 			}
 		}
