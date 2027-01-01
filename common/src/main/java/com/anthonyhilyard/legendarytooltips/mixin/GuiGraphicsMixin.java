@@ -31,7 +31,7 @@ public class GuiGraphicsMixin
 	}
 
 	@Inject(method = "tooltip", at = @At("HEAD"))
-	private void applyLegendaryFormatting(Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, Identifier resourceLocation, boolean extraSpaceAfterFirstLine, CallbackInfo info)
+	private void applyLegendaryFormatting(Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, Identifier resourceLocation, int linesBeforeExtraSpace, CallbackInfo info)
 	{
 		if (components.isEmpty() || font == null) return;
 

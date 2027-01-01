@@ -3,6 +3,7 @@ package com.anthonyhilyard.legendarytooltips;
 import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -31,6 +32,7 @@ import com.anthonyhilyard.legendarytooltips.config.LegendaryTooltipsConfig.Frame
 import com.anthonyhilyard.legendarytooltips.tooltip.TooltipDecor;
 import com.anthonyhilyard.iceberg.events.client.RenderTooltipEvents.ColorExtResult;
 import com.anthonyhilyard.iceberg.events.client.RenderTooltipEvents.GatherResult;
+import com.anthonyhilyard.iceberg.mixin.AbstractContainerScreenAccessor;
 import com.anthonyhilyard.iceberg.util.Tooltips.TitleBreakComponent;
 import com.anthonyhilyard.legendarytooltips.tooltip.ItemModelComponent;
 import com.anthonyhilyard.legendarytooltips.tooltip.PaddingComponent;
@@ -142,7 +144,7 @@ public class LegendaryTooltips
 
 							if (tooltipElements.size() > i - 1 && i > 0 &&
 								(tooltipElements.get(i - 1).right().isPresent() && tooltipElements.get(i - 1).right().get() == CommonComponents.EMPTY) ||
-								(tooltipElements.get(i - 1).left().isPresent()  && tooltipElements.get(i - 1).left().get().getString().isEmpty()))
+								(tooltipElements.get(i - 1).left().isPresent()  && tooltipElements.get(i - 1).left().get().getString(1).isEmpty()))
 							{
 								tooltipElements.remove(i - 1);
 							}
@@ -201,10 +203,11 @@ public class LegendaryTooltips
 		{
 			if (minecraft.gui.screen() instanceof AbstractContainerScreen<?> containerScreen)
 			{
-				if (containerScreen.hoveredSlot != null &&
-					containerScreen.hoveredSlot.hasItem())
+				AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) containerScreen;
+				SlotWidget slotWidget = minecraft.getLastInputType().isKeyboard() ? accessor.iceberg$getFocusedSlotWidget() : accessor.iceberg$getHoveredSlot();
+				if (slotWidget != null && slotWidget.slot().hasItem())
 				{
-					ItemStack item = containerScreen.hoveredSlot.getItem();
+					ItemStack item = slotWidget.slot().getItem();
 					if (lastTooltipItem != item)
 					{
 						TooltipDecor.resetTimer();

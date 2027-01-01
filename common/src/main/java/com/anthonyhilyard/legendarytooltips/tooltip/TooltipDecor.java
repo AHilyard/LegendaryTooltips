@@ -43,7 +43,7 @@ public class TooltipDecor
 		return textureSizeCache.computeIfAbsent(resource, res -> {
 			try
 			{
-				GpuTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(res).getTexture();
+				GpuTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(res).textureView().texture();
 				return new TextureDimensions(gpuTexture.getWidth(0), gpuTexture.getHeight(0));
 			}
 			catch (Exception e){}
@@ -199,7 +199,7 @@ public class TooltipDecor
 			graphics.nextStratum();
 			if (shineTimer >= 0.5f && shineTimer <= 2.0f)
 			{
-				float interval = Mth.clamp(shineTimer - 0.5f, 0.0f, 1.0f);
+				float interval = Math.clamp(shineTimer - 0.5f, 0.0f, 1.0f);
 				int alpha = (int)(0x99 * interval) << 24;
 
 				int horizontalMin = x - 3;
@@ -212,7 +212,7 @@ public class TooltipDecor
 
 			if (shineTimer <= 1.0f)
 			{
-				float interval = Mth.clamp(shineTimer, 0.0f, 1.0f);
+				float interval = Math.clamp(shineTimer, 0.0f, 1.0f);
 				int alpha = (int)(0x55 * interval) << 24;
 
 				int verticalMin = y - 3 + 1;

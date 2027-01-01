@@ -15,21 +15,21 @@ description='''Gives rare items a fancy tooltip and adds additional tooltip conf
 [[dependencies.legendarytooltips]]
 	modId="neoforge"
 	type="required"
-	versionRange="[26.3,)"
+	versionRange="[26.4,)"
 	ordering="NONE"
 	side="BOTH"
 
 [[dependencies.legendarytooltips]]
 	modId="minecraft"
 	type="required"
-	versionRange="[26.3,)"
+	versionRange="[26.4,)"
 	ordering="NONE"
 	side="BOTH"
 
 [[dependencies.legendarytooltips]]
 	modId="iceberg"
 	type="required"
-	versionRange="[1.4.3,)"
+	versionRange="[1.4.4,)"
 	ordering="AFTER"
 	side="BOTH"
 
